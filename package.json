@@ -1,0 +1,23 @@
+{
+  "name": "hold-the-angle",
+  "private": true,
+  "version": "0.1.0",
+  "description": "A 60-second peek-reaction aim game built for a Cloud9 booth (Sky's The Limit Hackathon 2026).",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "test": "node --test tests/*.test.ts",
+    "preview": "vite preview",
+    "booth": "vite build && vite preview --port 4173 --strictPort",
+    "extract:pro": "node scripts/extract-pro-stats.mjs"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.187.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4"
+  }
+}

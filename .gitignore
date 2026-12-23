@@ -1,0 +1,24 @@
+node_modules/
+dist/
+*.log
+
+# JetBrains: keep shared project settings, drop personal state
+.idea/workspace.xml
+.idea/shelf/
+.idea/usage.statistics.xml
+
+# GRID esports data must never be committed (see hackathon data rules)
+grid-data/
+*.jsonl.zst
+
+# Local Claude Code preview config
+.claude/
+
+# Sky's The Limit 2026 hackathon data: licensed, must not be committed.
+# (src/data/pro-stats.json is an aggregate summary and is fine to commit.)
+stl-hackathon-2026-grid-starter/
+*.zst
+*.jsonl
+*.parquet
+*.sqlite
+*.duckdb
