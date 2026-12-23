@@ -3,6 +3,9 @@
 A 60-second peek-reaction aim game built for a Cloud9 event booth
 (Cloud9 × JetBrains: Sky's The Limit Hackathon 2026, Category 3: Event Mini Game).
 
+**[Play it in the browser](https://todosievnikolay.github.io/hold-the-angle/)** ·
+[leaderboard screen](https://todosievnikolay.github.io/hold-the-angle/?board). Best with a mouse; phones work too.
+
 Enemies peek out from behind cover on a tower roof above the clouds. Click them before they shoot you.
 Faster reactions and headshots score more, streaks multiply your points, and every score goes
 onto a live leaderboard that runs on a second monitor at the booth, fully offline.
@@ -176,10 +179,12 @@ tests/
 
 ## Playable demo for judges
 
-`.github/workflows/ci.yml` runs the tests and the build on every push and publishes the default branch
-to GitHub Pages. One-time setup after the repository is on GitHub: **Settings → Pages → Source:
-GitHub Actions**. The game is then at `https://<user>.github.io/<repo>/` and the board at
-`https://<user>.github.io/<repo>/?board`. Scores in the hosted demo stay in each visitor's own browser.
+- Game: https://todosievnikolay.github.io/hold-the-angle/
+- Leaderboard: https://todosievnikolay.github.io/hold-the-angle/?board (press `B` in the game to open it as a second window)
+
+Scores in the hosted demo stay in each visitor's own browser. `.github/workflows/ci.yml` runs the tests and
+the build on every push and publishes `main` to GitHub Pages. In a fork, turn it on once under
+**Settings → Pages → Source: GitHub Actions**.
 
 ## License
 
