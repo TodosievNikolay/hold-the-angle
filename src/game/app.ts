@@ -12,6 +12,7 @@ import { proOpeningShare, sampleDuelSeconds } from './proModel';
 import type { PlacedDuel } from './duelMap';
 import { bandResults } from './ranges';
 import { reportText, roundDetail } from './report';
+import { difficultyAt } from './difficulty';
 import { MULTI_KILL_WINDOW, SHOT_PENALTY, countedReaction, hitPoints, multiKillCallout, multiplier, streakCallout } from './scoring';
 import { Sfx } from '../audio';
 import { broadcast, placement, previewAwards, previewPlacement, saveScore, scoreSummary, topEntries, type RoundDetail } from '../leaderboard';
@@ -31,9 +32,6 @@ const CHEST_BELOW_HEAD = 0.5;
 const PLAYTEST = new URLSearchParams(location.search).has('playtest');
 
 type Phase = 'title' | 'countdown' | 'playing' | 'results';
-
-const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
-const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 
 class Game {
   private readonly world: World;
@@ -284,8 +282,9 @@ class Game {
 
   private spawnTick(demo: boolean): void {
     if (this.now < this.nextSpawn) return;
-    const d = demo ? 0.1 : clamp01((this.now - this.phaseStart) / ROUND_SECONDS);
-    const maxActive = demo ? 2 : d < 0.2 ? 1 : d < 0.55 ? 2 : 3;
+    const progress = demo ? 0.1 : (this.now - this.phaseStart) / ROUND_SECONDS;
+    const difficulty = difficultyAt(progress);
+    const maxActive = demo ? 2 : difficulty.maxActive;
     const active = this.targets.filter((t) => t.active);
     const free = this.targets.find((t) => !t.active);
     if (active.length >= maxActive || !free) {
@@ -306,15 +305,15 @@ class Game {
     // land in a single burst. Far enemies are smaller, so they hold a little longer.
     const distanceFactor = 1 + Math.max(0, spot.distance - 10) / 45;
     const params: PeekParams = {
-      outDur: lerp(0.3, 0.15, d),
+      outDur: difficulty.outDuration,
       holdDur:
-        (lerp(1.15, 0.5, d) + sampleDuelSeconds()) * distanceFactor * (spot.kind === 'rise' ? 1.1 : 1) * (demo ? 1.5 : 1),
-      fake: !demo && d > 0.15 && Math.random() < 0.28,
+        (difficulty.holdDuration + sampleDuelSeconds()) * distanceFactor * (spot.kind === 'rise' ? 1.1 : 1) * (demo ? 1.5 : 1),
+      fake: !demo && Math.random() < difficulty.fakeChance,
     };
     free.spawn(spot, params, this.now);
     this.demoKills.delete(free);
     if (demo && Math.random() < 0.7) this.demoKills.set(free, this.now + params.outDur + 0.15 + Math.random() * 0.6);
-    this.nextSpawn = this.now + (demo ? 1.1 : lerp(1.05, 0.48, d)) + Math.random() * 0.25;
+    this.nextSpawn = this.now + (demo ? 1.1 : difficulty.spawnInterval) + Math.random() * difficulty.spawnJitter;
   }
 
   private runDemoKills(): void {

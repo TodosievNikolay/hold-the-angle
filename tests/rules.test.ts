@@ -7,6 +7,7 @@ import { BANDS, bandResults, bandShare, rangeAdvice, weakestBand, type Duel } fr
 import { isBlockedTag } from '../src/game/tagFilter.ts';
 import { Quality } from '../src/game/quality.ts';
 import { reportText, roundDetail } from '../src/game/report.ts';
+import { difficultyAt } from '../src/game/difficulty.ts';
 import { FASTEST_MIN_HITS, awardHolders, awardsWon, rankAmong, type ScoreEntry } from '../src/leaderboard.ts';
 
 const DAY = new Date(2026, 11, 20, 12).getTime();
@@ -20,6 +21,47 @@ const entry = (id: string, score: number, ts: number, extra: Partial<ScoreEntry>
   hits: 0,
   ts,
   ...extra,
+});
+
+test('round difficulty matches the start, middle and end values', () => {
+  assert.deepEqual(difficultyAt(0), {
+    maxActive: 1,
+    outDuration: 0.3,
+    holdDuration: 1.15,
+    fakeChance: 0,
+    spawnInterval: 1.05,
+    spawnJitter: 0.25,
+  });
+  assert.deepEqual(difficultyAt(0.5), {
+    maxActive: 2,
+    outDuration: 0.22499999999999998,
+    holdDuration: 0.825,
+    fakeChance: 0.28,
+    spawnInterval: 0.765,
+    spawnJitter: 0.25,
+  });
+  assert.deepEqual(difficultyAt(1), {
+    maxActive: 3,
+    outDuration: 0.15,
+    holdDuration: 0.5,
+    fakeChance: 0.28,
+    spawnInterval: 0.48,
+    spawnJitter: 0.25,
+  });
+});
+
+test('round difficulty never gets easier as progress increases', () => {
+  let previous = difficultyAt(0);
+  for (let i = 1; i <= 100; i++) {
+    const current = difficultyAt(i / 100);
+    assert.ok(current.maxActive >= previous.maxActive);
+    assert.ok(current.outDuration <= previous.outDuration);
+    assert.ok(current.holdDuration <= previous.holdDuration);
+    assert.ok(current.fakeChance >= previous.fakeChance);
+    assert.ok(current.spawnInterval <= previous.spawnInterval);
+    assert.equal(current.spawnJitter, previous.spawnJitter);
+    previous = current;
+  }
 });
 
 test('streak multiplier starts at x1.0, adds 0.1 per hit and caps at x2.0', () => {
